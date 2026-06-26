@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Impact Dashboard — Y4Y</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background: #f8fafc;
+            color: #1a1a2e;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            flex: 1;
+        }
+        .nav {
+            background: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .nav-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .nav-logo {
+            font-size: 24px;
+            font-weight: 700;
+            color: #44BBA4;
+        }
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Space Grotesk', sans-serif;
+        }
+        .btn-primary {
+            background: #44BBA4;
+            color: white;
+        }
+        .btn-primary:hover {
+            background: #38a08c;
+            transform: translateY(-2px);
+        }
+        .btn-secondary {
+            background: #e2e8f0;
+            color: #2d3748;
+        }
+        .btn-secondary:hover {
+            background: #cbd5e0;
+        }
+        .hero {
+            text-align: center;
+            padding: 60px 20px 40px;
+            background: linear-gradient(135deg, #e6f9f5 0%, #ccefeb 100%);
+            border-radius: 20px;
+            margin-bottom: 40px;
+        }
+        .hero h1 {
+            font-size: 42px;
+            margin-bottom: 15px;
+        }
+        .hero h1 span {
+            color: #44BBA4;
+        }
+        .hero p {
+            font-size: 18px;
+            color: #4a5568;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        .stats-overview {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+        .stat-box {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            border: 1px solid #e2e8f0;
+        }
+        .stat-box .number {
+            font-size: 32px;
+            font-weight: 700;
+            color: #44BBA4;
+        }
+        .stat-box .label {
+            font-size: 14px;
+            color: #718096;
+            margin-top: 5px;
+        }
+        .map-container {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 40px;
+            border: 1px solid #e2e8f0;
+            min-height: 400px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .map-placeholder {
+            text-align: center;
+            color: #718096;
+        }
+        .map-placeholder .icon {
+            font-size: 60px;
+            margin-bottom: 15px;
+        }
+        .impact-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+        }
+        .impact-card {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            border: 1px solid #e2e8f0;
+            transition: all 0.3s;
+        }
+        .impact-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        .impact-card .org-name {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        .impact-card .org-location {
+            color: #718096;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+        .impact-card .impact-metrics {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin: 15px 0;
+        }
+        .impact-card .metric {
+            background: #f8fafc;
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        .impact-card .metric .value {
+            font-size: 20px;
+            font-weight: 700;
+            color: #44BBA4;
+        }
+        .impact-card .metric .label {
+            font-size: 11px;
+            color: #718096;
+        }
+        .impact-card .rating {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        .impact-card .stars {
+            color: #f6ad55;
+            font-size: 18px;
+        }
+        .impact-card .feedback {
+            margin-top: 10px;
+            font-size: 14px;
+            color: #4a5568;
+            font-style: italic;
+            background: #f8fafc;
+            padding: 10px;
+            border-radius: 8px;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #718096;
+            grid-column: 1/-1;
+        }
+        .empty-state .icon {
+            font-size: 50px;
+            margin-bottom: 15px;
+        }
+        .empty-state h3 {
+            color: #2d3748;
+            margin-bottom: 10px;
+        }
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            padding: 15px 25px;
+            border-radius: 10px;
+            background: #2d3748;
+            color: white;
+            font-weight: 500;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.4s;
+            z-index: 2000;
+        }
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+        .toast.success { background: #48bb78; }
+        .toast.error { background: #fc8181; }
+
+        /* Footer */
+        .footer {
+            background: #0D0F1A;
+            color: #e2e8f0;
+            padding: 60px 20px 30px;
+            margin-top: 60px;
+        }
+        .footer .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .footer-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+        .footer-brand .footer-logo {
+            font-size: 28px;
+            font-weight: 700;
+            color: #44BBA4;
+            margin-bottom: 10px;
+        }
+        .footer-brand p {
+            color: #a0aec0;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        .footer-links h4 {
+            color: white;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+        .footer-links a {
+            display: block;
+            color: #a0aec0;
+            text-decoration: none;
+            margin-bottom: 8px;
+            font-size: 14px;
+            transition: color 0.3s;
+            cursor: pointer;
+        }
+        .footer-links a:hover {
+            color: #44BBA4;
+        }
+        .footer-bottom {
+            border-top: 1px solid #2d3748;
+            padding-top: 20px;
+            text-align: center;
+            color: #a0aec0;
+            font-size: 14px;
+        }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-overlay.open { display: flex; }
+        .modal {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+        }
+        .modal-close {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 28px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: #a0aec0;
+        }
+        .modal-close:hover { color: #2d3748; }
+        .form-group { margin-bottom: 20px; }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: #2d3748;
+        }
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-family: 'Space Grotesk', sans-serif;
+            transition: border-color 0.3s;
+        }
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #44BBA4;
+        }
+        .form-group textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+        .form-actions {
+            display: flex;
+            gap: 15px;
+            justify-content: flex-end;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 28px; }
+            .impact-grid { grid-template-columns: 1fr; }
+            .stats-overview { grid-template-columns: 1fr 1fr; }
+            .footer-grid { grid-template-columns: 1fr 1fr; }
+        }
+        @media (max-width: 480px) {
+            .footer-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<nav class="nav">
+    <div class="nav-brand">
+        <div class="nav-logo">📊 Y4Y</div>
+        <span style="font-weight: 300; color: #718096;">Impact Dashboard</span>
+    </div>
+    <div>
+        <button class="btn btn-primary" onclick="openFeedbackModal()">+ Share Feedback</button>
+    </div>
+</nav>
+
+<div class="container">
+    <div class="hero">
+        <h1>Impact <span>Dashboard</span></h1>
+        <p>Live metrics showing the collective impact of youth organizations worldwide.</p>
+    </div>
+
+    <div class="stats-overview" id="statsOverview">
+        <div class="stat-box">
+            <div class="number" id="totalOrgs">0</div>
+            <div class="label">Organizations</div>
+        </div>
+        <div class="stat-box">
+            <div class="number" id="totalBeneficiaries">0</div>
+            <div class="label">Beneficiaries Reached</div>
+        </div>
+        <div class="stat-box">
+            <div class="number" id="totalProjects">0</div>
+            <div class="label">Projects Completed</div>
+        </div>
+        <div class="stat-box">
+            <div class="number" id="avgRating">0</div>
+            <div class="label">Average Rating</div>
+        </div>
+    </div>
+
+    <div class="map-container">
+        <div class="map-placeholder">
+            <div class="icon">🌍</div>
+            <h3>Global Impact Map</h3>
+            <p>Showing impact data across 6 WHO regions</p>
+            <div style="display: flex; gap: 15px; justify-content: center; margin-top: 15px; flex-wrap: wrap;">
+                <span style="background: #48bb78; padding: 3px 12px; border-radius: 20px; font-size: 12px; color: white;">AFRO: 1,234</span>
+                <span style="background: #4299e1; padding: 3px 12px; border-radius: 20px; font-size: 12px; color: white;">AMRO: 987</span>
+                <span style="background: #ed8936; padding: 3px 12px; border-radius: 20px; font-size: 12px; color: white;">EURO: 1,567</span>
+                <span style="background: #9f7aea; padding: 3px 12px; border-radius: 20px; font-size: 12px; color: white;">EMRO: 654</span>
+                <span style="background: #f6ad55; padding: 3px 12px; border-radius: 20px; font-size: 12px; color: white;">SEARO: 876</span>
+                <span style="background: #fc8181; padding: 3px 12px; border-radius: 20px; font-size: 12px; color: white;">WPRO: 1,098</span>
+            </div>
+        </div>
+    </div>
+
+    <h2 style="margin-bottom: 20px;">🏆 Organization Impact Highlights</h2>
+    <div class="impact-grid" id="impactGrid">
+        <!-- Populated by JavaScript -->
+    </div>
+</div>
+
+<!-- Feedback Modal -->
+<div class="modal-overlay" id="feedbackModal">
+    <div class="modal">
+        <button class="modal-close" onclick="closeModal('feedbackModal')">&times;</button>
+        <h2>Share Your Impact Feedback</h2>
+        <p style="color: #718096; margin-bottom: 20px;">Help us track the collective impact of youth organizations worldwide.</p>
+        <form id="feedbackForm">
+            <div class="form-group">
+                <label>Organization Name *</label>
+                <input type="text" id="feedbackOrg" required placeholder="Your organization name">
+            </div>
+            <div class="form-group">
+                <label>Country / Region *</label>
+                <input type="text" id="feedbackLocation" required placeholder="e.g., Kenya, Africa">
+            </div>
+            <div class="form-group">
+                <label>Number of Beneficiaries Reached *</label>
+                <input type="number" id="feedbackBeneficiaries" required min="1" placeholder="e.g., 500">
+            </div>
+            <div class="form-group">
+                <label>Projects Completed *</label>
+                <input type="number" id="feedbackProjects" required min="1" placeholder="e.g., 12">
+            </div>
+            <div class="form-group">
+                <label>Impact Story</label>
+                <textarea id="feedbackStory" placeholder="Share a brief impact story..."></textarea>
+            </div>
+            <div class="form-group">
+                <label>Rating (1-5)</label>
+                <select id="feedbackRating">
+                    <option value="5">⭐⭐⭐⭐⭐ - Excellent</option>
+                    <option value="4">⭐⭐⭐⭐ - Good</option>
+                    <option value="3">⭐⭐⭐ - Average</option>
+                    <option value="2">⭐⭐ - Below Average</option>
+                    <option value="1">⭐ - Needs Improvement</option>
+                </select>
+            </div>
+            <div class="form-actions">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('feedbackModal')">Cancel</button>
+                <button type="submit" class="btn btn-primary">Submit Impact</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- Footer -->
+<footer class="footer">
+    <div class="container">
+        <div class="footer-grid">
+            <div class="footer-brand">
+                <div class="footer-logo">Y4Y</div>
+                <p>Youth for Youth — The world's most comprehensive directory of youth organizations across all 205 countries and 6 WHO regions.</p>
+            </div>
+            <div class="footer-links">
+                <h4>Directory</h4>
+                <a href="#" onclick="window.location.href='/'">Browse Organizations</a>
+                <a href="#" onclick="window.location.href='/#registerOrgModal'">Add Organization</a>
+                <a href="#" onclick="window.location.href='/#view-collaborate'">Collaborations</a>
+            </div>
+            <div class="footer-links">
+                <h4>Opportunities</h4>
+                <a href="#" onclick="window.location.href='/#view-opportunities'">Browse Opportunities</a>
+                <a href="#" onclick="window.location.href='/#createInvitationModal'">Post Opportunity</a>
+                <a href="#" onclick="window.location.href='/#view-empower'">Empower Hub</a>
+            </div>
+            <div class="footer-links">
+                <h4>WHO Regions</h4>
+                <a href="#" onclick="window.location.href='/#view-directory'">AFRO — Africa</a>
+                <a href="#" onclick="window.location.href='/#view-directory'">AMRO — Americas</a>
+                <a href="#" onclick="window.location.href='/#view-directory'">EURO — Europe</a>
+                <a href="#" onclick="window.location.href='/#view-directory'">EMRO — E. Mediterranean</a>
+                <a href="#" onclick="window.location.href='/#view-directory'">SEARO — SE Asia</a>
+                <a href="#" onclick="window.location.href='/#view-directory'">WPRO — W. Pacific</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2026 Y4Y — Youth for Youth. Built for young change-makers worldwide. 🌍</p>
+        </div>
+    </div>
+</footer>
+
+<script>
+    // ============================================================
+    // STATE
+    // ============================================================
+    let impacts = [];
+
+    // ============================================================
+    // INIT
+    // ============================================================
+    document.addEventListener('DOMContentLoaded', () => {
+        loadImpacts();
+        updateStats();
+    });
+
+    // ============================================================
+    // DATA LOADING
+    // ============================================================
+    function loadImpacts() {
+        const stored = localStorage.getItem('y4y_impacts');
+        if (stored) {
+            impacts = JSON.parse(stored);
+        } else {
+            impacts = [
+                {
+                    id: 1,
+                    orgName: 'Youth Climate Action Network',
+                    location: 'Nairobi, Kenya',
+                    beneficiaries: 1250,
+                    projects: 24,
+                    story: 'Empowered 1,200 youth to take climate action in their communities.',
+                    rating: 5,
+                    createdAt: new Date().toISOString()
+                },
+                {
+                    id: 2,
+                    orgName: 'Global Youth Leaders',
+                    location: 'London, UK',
+                    beneficiaries: 850,
+                    projects: 18,
+                    story: 'Trained 850 young leaders in advocacy and policy making.',
+                    rating: 4,
+                    createdAt: new Date().toISOString()
+                },
+                {
+                    id: 3,
+                    orgName: 'Tech for Tomorrow',
+                    location: 'Bangalore, India',
+                    beneficiaries: 2000,
+                    projects: 32,
+                    story: 'Provided digital literacy training to 2,000 underserved youth.',
+                    rating: 5,
+                    createdAt: new Date().toISOString()
+                }
+            ];
+            saveImpacts();
+        }
+        renderImpacts();
+        updateStats();
+    }
+
+    function saveImpacts() {
+        localStorage.setItem('y4y_impacts', JSON.stringify(impacts));
+    }
+
+    // ============================================================
+    // RENDER
+    // ============================================================
+    function renderImpacts() {
+        const grid = document.getElementById('impactGrid');
+        if (impacts.length === 0) {
+            grid.innerHTML = `
+                <div class="empty-state">
+                    <div class="icon">📊</div>
+                    <h3>No impact data yet</h3>
+                    <p>Be the first to share your organization's impact!</p>
+                    <button class="btn btn-primary" onclick="openFeedbackModal()">Share Impact</button>
+                </div>
+            `;
+            return;
+        }
+        grid.innerHTML = impacts.map(impact => `
+            <div class="impact-card">
+                <div class="org-name">${impact.orgName}</div>
+                <div class="org-location">📍 ${impact.location}</div>
+                <div class="impact-metrics">
+                    <div class="metric">
+                        <div class="value">${impact.beneficiaries}</div>
+                        <div class="label">Beneficiaries</div>
+                    </div>
+                    <div class="metric">
+                        <div class="value">${impact.projects}</div>
+                        <div class="label">Projects</div>
+                    </div>
+                </div>
+                <div class="rating">
+                    <span class="stars">${'⭐'.repeat(impact.rating)}</span>
+                    <span style="font-size: 14px; color: #718096;">${impact.rating}/5</span>
+                </div>
+                ${impact.story ? `<div class="feedback">"${impact.story}"</div>` : ''}
+                <div style="font-size: 12px; color: #a0aec0; margin-top: 10px;">
+                    Reported ${new Date(impact.createdAt).toLocaleDateString()}
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function updateStats() {
+        const totalOrgs = impacts.length;
+        const totalBeneficiaries = impacts.reduce((sum, i) => sum + i.beneficiaries, 0);
+        const totalProjects = impacts.reduce((sum, i) => sum + i.projects, 0);
+        const avgRating = impacts.length > 0 ? (impacts.reduce((sum, i) => sum + i.rating, 0) / impacts.length) : 0;
+
+        document.getElementById('totalOrgs').textContent = totalOrgs;
+        document.getElementById('totalBeneficiaries').textContent = totalBeneficiaries.toLocaleString();
+        document.getElementById('totalProjects').textContent = totalProjects;
+        document.getElementById('avgRating').textContent = avgRating.toFixed(1);
+    }
+
+    // ============================================================
+    // FEEDBACK
+    // ============================================================
+    function openFeedbackModal() {
+        openModal('feedbackModal');
+    }
+
+    document.getElementById('feedbackForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const impact = {
+            id: Date.now(),
+            orgName: document.getElementById('feedbackOrg').value,
+            location: document.getElementById('feedbackLocation').value,
+            beneficiaries: parseInt(document.getElementById('feedbackBeneficiaries').value),
+            projects: parseInt(document.getElementById('feedbackProjects').value),
+            story: document.getElementById('feedbackStory').value,
+            rating: parseInt(document.getElementById('feedbackRating').value),
+            createdAt: new Date().toISOString()
+        };
+
+        impacts.push(impact);
+        saveImpacts();
+        renderImpacts();
+        updateStats();
+        closeModal('feedbackModal');
+        this.reset();
+        showToast('✅ Impact data submitted! Thank you for sharing.', 'success');
+    });
+
+    // ============================================================
+    // MODAL FUNCTIONS
+    // ============================================================
+    function openModal(id) {
+        document.getElementById(id).classList.add('open');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal(id) {
+        document.getElementById(id).classList.remove('open');
+        document.body.style.overflow = '';
+    }
+
+    document.querySelectorAll('.modal-overlay').forEach(overlay => {
+        overlay.addEventListener('click', function(e) {
+            if (e.target === this) {
+                this.classList.remove('open');
+                document.body.style.overflow = '';
+            }
+        });
+    });
+
+    // ============================================================
+    // TOAST
+    // ============================================================
+    function showToast(message, kind = 'success') {
+        const toast = document.getElementById('toast');
+        toast.textContent = message;
+        toast.className = `toast show ${kind}`;
+        setTimeout(() => {
+            toast.classList.remove('show');
+        }, 4000);
+    }
+</script>
+</body>
+</html>
